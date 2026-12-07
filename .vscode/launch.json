@@ -1,0 +1,1 @@
+{"configurations":[{"args":["app.main:app","--reload","--port","8000"],"console":"integratedTerminal","cwd":"${workspaceFolder}","jinja":true,"justMyCode":true,"module":"uvicorn","name":"Executar ExoApi (FastAPI)","request":"launch","type":"debugpy"}],"version":"0.2.0"}

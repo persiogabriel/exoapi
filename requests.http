@@ -1,0 +1,80 @@
+### ExoApi - Arquivo de testes (REST Client)
+### Extensão necessária no VS Code: REST Client (humao.rest-client)
+### Inicie a API antes de testar: python -m uvicorn app.main:app --reload
+
+@baseUrl = http://localhost:8000
+
+### Página inicial da API
+GET {{baseUrl}}/
+
+###
+
+### Listar todos os projetos (público)
+GET {{baseUrl}}/projetos
+
+###
+
+### Buscar um projeto por ID (público)
+GET {{baseUrl}}/projetos/1
+
+###
+
+### Buscar um projeto que não existe (esperado: 404)
+GET {{baseUrl}}/projetos/999
+
+###
+
+### Login: gera o token JWT (usuário de teste do db.sql)
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=email@sp.br&password=1234
+
+###
+
+### Cadastrar um projeto (protegido: usa o token do login acima)
+POST {{baseUrl}}/projetos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+{
+  "nome_do_projeto": "Sistema de Biblioteca",
+  "area": "Educação",
+  "status": false
+}
+
+###
+
+### Atualizar um projeto por completo - PUT (protegido)
+PUT {{baseUrl}}/projetos/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+{
+  "nome_do_projeto": "Portal do Aluno",
+  "area": "Educação a Distância",
+  "status": true
+}
+
+###
+
+### Atualizar só o status de um projeto - PATCH (protegido)
+PATCH {{baseUrl}}/projetos/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+{
+  "status": false
+}
+
+###
+
+### Deletar um projeto SEM token (esperado: 401 - não autorizado)
+DELETE {{baseUrl}}/projetos/2
+
+###
+
+### Deletar um projeto COM token (protegido, esperado: 204)
+DELETE {{baseUrl}}/projetos/2
+Authorization: Bearer {{login.response.body.$.access_token}}
